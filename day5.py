@@ -1,5 +1,17 @@
-import itertools
+import functools
 
+functools.cache
+def getValue(value, combination):
+    aux = value
+    for button in combination:
+        aux = buttonPress(aux, button)
+        if len(aux) > 4:
+            return None
+        
+    return aux
+
+
+@functools.cache
 def buttonPress(value, button):
     aux = value
     if "*" in button:
@@ -36,24 +48,46 @@ def number5_1():
 
     buttons = s_line.split(" ")    
 
-    numbers = set()
+    numbers = set("0")
     for i in range(1, 4):
-        combs = itertools.product(buttons, repeat=i)
-        for combination in combs:
-            value = "0"
-            for button in combination:
-                value = buttonPress(value, button)
-            numbers.add(value)
-
-    total = 0
-    for value in numbers:
-        total += int(value)
-
+        aux = set()
+        for button in buttons:
+            for number in numbers:
+                value = buttonPress(number, button)
+                aux.add(value)
+        numbers = numbers.union(aux)
+        
+    total = sum(list(map(int, list(numbers))))
+    
     print("Day 5 part 1, the result is " + str(total))
 
+def number5_2():
+    dataFile = open("data/day5.txt")
 
+    s_line = dataFile.readline()
+    s_line = s_line.replace("\n", "")
+
+    buttons = s_line.split(" ")    
+
+    numbers = set("0")
+    added = True
+    while added:     
+        aux = set()
+        l_aux = len(numbers)
+        for button in buttons:
+            for number in numbers:
+                value = buttonPress(number, button)
+                if len(value) <= 4:
+                    aux.add(value)
+        numbers = numbers.union(aux)
+        if l_aux == len(numbers):
+            added = False
+
+    total = sum(list(map(int, list(numbers))))
     
-
+    print("Day 5 part 2, the result is " + str(total))
+    
 number5_1()
+number5_2()
 
 
