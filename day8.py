@@ -27,4 +27,19 @@ def number8_1():
     
     print("Day 8 part 1, result " + chain[p_start - 1:p_start + p_length - 1])
     
+def number8_2():
+    seed = "wjckrnfd"
+    p_start = 1000000000000001676
+    p_length = 16
+    
+    chain = seed
+    step = 1
+    while len(chain) < p_start + p_length:
+        aux = getChars(chain, step)
+        chain = chain + aux
+        step += 1
+    
+    print("Day 8 part 2, result " + chain[p_start - 1:p_start + p_length - 1])
+    
 number8_1()
+number8_2()
