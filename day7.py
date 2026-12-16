@@ -1,3 +1,5 @@
+from z3 import Real, Solver, sat
+
 def number7_1():
     dataFile = open("data/day7.txt", "r")
     positions = dict()
@@ -66,6 +68,47 @@ def getPositionFrom(coords, offset):
 
     return str(x) + "," + str(y)
 
-number7_1()
+def fromRule(p1, p2, dx, dy):
+    return [
+        p1[0] == p2[0] + dx,
+        p1[1] == p2[1] + dy
+    ]
+    
+def betweenRule(p1, p2, midle):
+    return [
+        2 * midle[0] == p1[0] + p2[0],
+        2 * midle[1] == p1[1] + p2[1],
+    ]
+    
+def point(node):
+    return Real(f"{node}_x"), Real(f"{node}_y")
 
+def number7_2():
+    s = Solver()
+     
+    dataFile = open("data/day7.txt", "r")
+    for s_line in dataFile:
+        s_line = s_line.replace("\n", "")
+        aux = s_line.split(" ")
+        if "at" in aux:
+            p = point(aux[0])
+            coords = aux[-1].split(",")
+            s.add(p[0] == int(coords[0]), p[1] == int(coords[1]))
+        elif "between" in aux:
+            p1 = point(aux[-3])
+            p2 = point(aux[-1])
+            pointMiddle = point(aux[0])
+            s.add(betweenRule(p1, p2, pointMiddle))
+        else: #from
+            p1 = point(aux[0])
+            p2 = point(aux[-1])
+            coords = aux[-3].split(",")
+            s.add(fromRule(p1, p2, int(coords[0]), int(coords[1])))
+        
+    if s.check() == sat:
+        m = s.model()
+        print("Day 7, part 2 the result is X = ", (m[Real("X_x")].as_decimal(4), m[Real("X_y")].as_decimal(4)))    
+    
+number7_1()
+number7_2()
 
