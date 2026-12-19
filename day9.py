@@ -6,9 +6,10 @@ F = "F"
 SEVEN = "7"
 L = "L"
 J = "J"
+OUT = ""
 
 def getValue(grid, row, col):
-    res = ""
+    res = OUT
     if row in range(0, len(grid)) and col in range(0, len(grid[0])):
         res = grid[row][col]
         
@@ -51,102 +52,50 @@ def number9_1():
                     bottom = getValue(grid, row + 1, col)
                     left = getValue(grid, row, col - 1)
                     right = getValue(grid, row, col + 1)
-                    
-                    if top == "":
-                        
-                    elif top == OBSTRUCTION:
-                        
-                    elif top == DAMAGED:
-                        
-                    elif top == HORIZONTAL:
-                        
-                    elif top == VERTICAL:
-                        
-                    elif top == F:
-                        
-                    elif top == SEVEN:
-                        
-                    elif top == J:
-                    
-                    elif top == L:
-                        
-                        
-                        
-                    
-                    
-                    
-                    
-                    
-                    
-                    
                               
                     posibilities = []          
                     # VERTICAL
-                    if top in [VERTICAL, F, SEVEN] and bottom in [VERTICAL, L, J]:
+                    if (
+                        (top in [VERTICAL, F, SEVEN] and bottom in [VERTICAL, L, J]) or # OBVIOUS OPTION TO JOIN NEIGHBORS
+                        (left in [VERTICAL, J, SEVEN, OBSTRUCTION, OUT] and right in [VERTICAL, F, L, OBSTRUCTION, OUT]) # CLOSED CHANNEL 
+                    ):
                         posibilities.append(VERTICAL)
                     # HORIZONTAL
-                    if left in [HORIZONTAL, L, F] and right in [HORIZONTAL, SEVEN, J]: 
+                    if (
+                        (left in [HORIZONTAL, L, F] and right in [HORIZONTAL, SEVEN, J]) or # OBVIOUS OPTION TO JOIN NEIGBORS
+                        (top in [HORIZONTAL, L, J, OBSTRUCTION, OUT] and bottom in [HORIZONTAL, F, SEVEN, OBSTRUCTION, OUT]) # CLOSED CHANNEL
+                    ):
                         posibilities.append(HORIZONTAL)
+                    # F
+                    if(
+                        # (top == OUT and left == OUT) or # GRID CORNER
+                        (bottom in [VERTICAL, L, J] and right in [HORIZONTAL, J, SEVEN]) or # OBVIOUS OPTION TO JOIN NEIGHBORS
+                        (top in [L, J, HORIZONTAL, OBSTRUCTION, OUT] and (left in [J, SEVEN, VERTICAL, OBSTRUCTION, OUT]) and bottom not in [OUT, OBSTRUCTION]) # CORNER INSIDE BECAUSE BLOCK                        
+                    ):
+                        posibilities.append(F)                    
+                    # SEVEN
+                    if (
+                        # (top == OUT and right == OUT) or # GRID CORNER
+                        (left in [HORIZONTAL, L, F] and bottom in [VERTICAL, L, J]) or # OBVIOUS OPTION TO JOIN NEIGHBORS
+                        (top in [L, J, HORIZONTAL, OBSTRUCTION, OUT] and right in [L, F, VERTICAL, OBSTRUCTION, OUT] and bottom not in [OUT, OBSTRUCTION]) # CORNER INSIDE BECAUSE BLOCK                        
+                    ):
+                        posibilities.append(SEVEN)                    
                     # L
                     if (
-                        (left == "" and bottom == "") or 
-                        (
-                            # CONDICIONES TOP
-                            (top in [VERTICAL, SEVEN, F, DAMAGED]) and
-                            # CONDICIONES BOTTOM
-                            (bottom in ["", OBSTRUCTION, HORIZONTAL, SEVEN, F]) and
-                            # CONDICIONES LEFT
-                            (left in ["", OBSTRUCTION, VERTICAL, J, SEVEN, DAMAGED]) and
-                            # CONDICIONES RIGHT
-                            (right in [HORIZONTAL, J, SEVEN, DAMAGED])
-                        )
+                        # (left == OUT and bottom == OUT) or # GRID CORNER
+                        (top in [VERTICAL, F, SEVEN] and right in [HORIZONTAL, J, SEVEN]) or # OBVIOUS OPTION TO JOIN NEIGHBORS
+                        (bottom in [SEVEN, F, HORIZONTAL, OBSTRUCTION, OUT] and left in [J, SEVEN, VERTICAL, OBSTRUCTION, OUT] and top not in [OUT, OBSTRUCTION]) # CORNER INSIDE BECAUSE BLOCK
                     ):
                         posibilities.append(L)
                     # J
                     if (
-                        (right == "" and bottom == "") or 
-                        (                        
-                            # CONDICIONES TOP
-                            (top in [VERTICAL, SEVEN, F, DAMAGED]) and
-                            # CONDICIONES BOTTOM
-                            (bottom in ["", OBSTRUCTION, HORIZONTAL, SEVEN, F]) and
-                            # CONDICIONES LEFT
-                            (left in [HORIZONTAL, L, F, DAMAGED]) and
-                            # CONDICIONES RIGHT
-                            (right in ["", OBSTRUCTION, VERTICAL, L, F, DAMAGED])
-                        )
+                        # (right == "" and bottom == "") or # GRID CORNER
+                        (top in [VERTICAL, F, SEVEN] and left in [HORIZONTAL, F, L]) or # OVBIOUS OPTION TO JOIN NEGHBORS
+                        (bottom in [SEVEN, F, HORIZONTAL, OBSTRUCTION, OUT] and right in [L, F, VERTICAL, OBSTRUCTION, OUT] and top not in [OUT, OBSTRUCTION]) # CORNER INSIDE BECAUSE BLOCK                        
                     ):
                         posibilities.append(J)
-                    # SEVEN
-                    if (
-                        (top == "" and right == "") or 
-                        (
-                            # CONDICIONES TOP
-                            (top in ["", HORIZONTAL, J, L]) and
-                            # CONDICIONES BOTTOM
-                            (bottom in [VERTICAL, L, J, DAMAGED]) and
-                            # CONDICIONES LEFT
-                            (left in [HORIZONTAL, L, F, DAMAGED]) and 
-                            # CONDICIONES RIGHT                        
-                            (right in ["", OBSTRUCTION, VERTICAL, F, L, DAMAGED])
-                        )
-                    ):
-                        posibilities.append(SEVEN)
-                    # F
-                    if(
-                        (top == "" and left == "") or 
-                        (
-                            # CONDICIONES TOP
-                            (top in ["", HORIZONTAL, L, J]) and
-                            # CONDICIONES BOTTOM
-                            (bottom in [VERTICAL, L, J, DAMAGED]) and
-                            # CONDICIONES LEFT
-                            (left in ["", OBSTRUCTION, VERTICAL, J, SEVEN, DAMAGED]) and
-                            # CONDICIONES RIGHT                        
-                            (right in [HORIZONTAL, SEVEN, J, DAMAGED])
-                        )
-                    ):
-                        posibilities.append(F)
+                    
+                    
                     
                     if len(posibilities) == 1:
                         grid[row][col] = posibilities[0]
